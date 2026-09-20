@@ -15,6 +15,7 @@ interface CartContextType {
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   cartCount: number;
+  cartTotal: number;
   clearCart: () => void;
 }
 
@@ -58,10 +59,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  const cartTotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
     <CartContext.Provider
-      value={{ items, addToCart, removeFromCart, updateQuantity, cartCount, clearCart }}
+      value={{ items, addToCart, removeFromCart, updateQuantity, cartCount, cartTotal, clearCart }}
     >
       {children}
     </CartContext.Provider>

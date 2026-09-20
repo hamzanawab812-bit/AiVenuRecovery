@@ -1,6 +1,20 @@
 "use client";
 
+import { useAuth } from "@/components/auth/AuthProvider";
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 0) return "U";
+  if (parts.length === 1) return parts[0][0]?.toUpperCase() ?? "U";
+  return (parts[0][0]?.toUpperCase() ?? "") + (parts[1][0]?.toUpperCase() ?? "");
+}
+
 export default function DashboardHeader() {
+  const { profile, profileLoading } = useAuth();
+  const fullName = profile?.full_name?.trim();
+  const displayName = fullName && fullName.length > 0 ? fullName : "User";
+  const initials = getInitials(displayName);
+
   return (
     <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
       <div>
@@ -37,9 +51,11 @@ export default function DashboardHeader() {
 
         <button className="flex items-center gap-2 p-1 pr-3 rounded-xl bg-dark-card border border-dark-border hover:border-cyan-500/30 transition-colors">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white text-xs font-bold">
-            JD
+            {profileLoading ? "..." : initials}
           </div>
-          <span className="text-sm text-slate-300 hidden sm:block">John Doe</span>
+          <span className="text-sm text-slate-300 hidden sm:block">
+            {profileLoading ? "Loading..." : displayName}
+          </span>
         </button>
       </div>
     </header>

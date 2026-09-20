@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 interface NavItem {
   name: string;
   icon: string;
+  href: string;
 }
 
 interface DashboardSidebarProps {
@@ -12,15 +14,16 @@ interface DashboardSidebarProps {
 }
 
 const navItems: NavItem[] = [
-  { name: "Dashboard", icon: "grid" },
-  { name: "Revenue", icon: "activity" },
-  { name: "Orders", icon: "orders" },
-  { name: "Products", icon: "products" },
-  { name: "Customers", icon: "customers" },
-  { name: "Revenue Problems", icon: "alert" },
-  { name: "AI Insights", icon: "insights" },
-  { name: "Reports", icon: "reports" },
-  { name: "Settings", icon: "settings" },
+  { name: "Dashboard", icon: "grid", href: "/dashboard" },
+  { name: "Revenue", icon: "activity", href: "/dashboard" },
+  { name: "Store", icon: "grid", href: "/dashboard/store" },
+  { name: "Orders", icon: "orders", href: "/dashboard/orders" },
+  { name: "Products", icon: "products", href: "/dashboard/products" },
+  { name: "Customers", icon: "customers", href: "/dashboard/customers" },
+  { name: "Revenue Problems", icon: "alert", href: "/dashboard/problems" },
+  { name: "AI Insights", icon: "insights", href: "/dashboard/investigation" },
+  { name: "Reports", icon: "reports", href: "/dashboard" },
+  { name: "Settings", icon: "settings", href: "/dashboard" },
 ];
 
 const icons: Record<string, React.ReactNode> = {
@@ -109,8 +112,9 @@ export default function DashboardSidebar({ activeItem = "Dashboard" }: Dashboard
 
           <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
             {navItems.map((item) => (
-              <button
+              <Link
                 key={item.name}
+                href={item.href}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                   item.name === activeItem
                     ? "bg-gradient-to-r from-cyan-500/10 to-blue-600/10 text-cyan-300 border border-cyan-500/20"
@@ -119,7 +123,7 @@ export default function DashboardSidebar({ activeItem = "Dashboard" }: Dashboard
               >
                 {icons[item.icon]}
                 {item.name}
-              </button>
+              </Link>
             ))}
           </nav>
 

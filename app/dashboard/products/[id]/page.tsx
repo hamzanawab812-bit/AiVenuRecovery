@@ -1,25 +1,56 @@
 "use client";
 
-import { use } from "react";
+import { useState, useEffect } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import { useAuth } from "@/components/auth/AuthProvider";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import ProductDetail from "@/components/products/ProductDetail";
 import CartIndicator from "@/components/products/CartIndicator";
-import { products } from "@/data/products";
-import Link from "next/link";
+import { getProductById } from "@/lib/products";
+import { getStoreByOwnerId } from "@/lib/store";
 
-interface ProductDetailPageProps {
-  params: Promise<{ id: string }>;
-}
+export default function ProductDetailPage() {
+  const params = useParams();
+  const { id } = params as { id: string };
+  const { user, profileLoading } = useAuth();
+  const [product, setProduct] = useState<Awaited<ReturnType<typeof getProductById>>>(null);
+  const [loading, setLoading] = useState(true);
 
-export default function ProductDetailPage({ params }: ProductDetailPageProps) {
-  const { id } = use(params);
-  const product = products.find((p) => p.id === id);
+  useEffect(() => {
+    async function loadProduct() {
+      if (!user?.id || profileLoading) return;
+      const store = await getStoreByOwnerId(user.id);
+      if (!store) {
+        setLoading(false);
+        return;
+      }
+      const productData = await getProductById(id);
+      if (productData && productData.store_id === store.id) {
+        setProduct(productData);
+      }
+      setLoading(false);
+    }
+    loadProduct();
+  }, [id, user?.id, profileLoading]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <DashboardSidebar activeItem="Products" />
+        <div className="md:ml-64 min-h-screen">
+          <div className="p-4 sm:p-6 lg:p-8 max-w-7xl">
+            <p className="text-slate-400">Loading product...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!product) {
     return (
       <div className="min-h-screen bg-background">
         <DashboardSidebar activeItem="Products" />
-
         <div className="md:ml-64 min-h-screen">
           <div className="p-4 sm:p-6 lg:p-8 max-w-7xl">
             <div className="flex items-center gap-4 mb-8">
