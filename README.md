@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Revenue Recovery Agent (Next.js)
 
-## Getting Started
+AI-powered revenue recovery dashboard using **Next.js 16**, **TypeScript**, **Tailwind CSS**, **Supabase** (auth + data + RLS), and **Groq** (server-side AI).
 
-First, run the development server:
+## Setup
+
+```bash
+npm install
+```
+
+Create `.env.local` (see `.env.example`). **Do not commit secrets.**
+
+- `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `GROQ_API_KEY` / `GROQ_MODEL` (server-side only; used by API routes)
+
+Run:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## AI features (Groq, real data)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Rescue My Revenue** (`/api/ai/rescue`): fetches the authenticated user’s store data from Supabase and returns Groq-generated recommendations.
+- **Investigation** (`/api/ai/investigation`): AI revenue-leak/risk/root-cause analysis grounded in Supabase data.
+- **Recovery Plan** (`/api/ai/recovery-plan`): prioritized actions and follow-up recommendations (merchant review only; no automatic payments/refunds/messages).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+API routes validate the Supabase bearer token and query via the user’s JWT so **RLS is respected**. Groq keys stay server-side.
 
-## Learn More
+## Data/schema notes
 
-To learn more about Next.js, take a look at the following resources:
+The current schema (migrations in `supabase/migrations/`) includes stores, customers, products, orders, and order_items. It does **not** include cart/checkout abandonment sessions or customer feedback/support tables; the AI discloses these gaps and infers only from available data.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Vercel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Add env vars in Vercel: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `GROQ_API_KEY`, `GROQ_MODEL`.
 
-## Deploy on Vercel
+## Checks
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx tsc --noEmit
+npm run build
+```

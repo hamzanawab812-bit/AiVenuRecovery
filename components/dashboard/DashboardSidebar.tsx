@@ -22,7 +22,7 @@ const navItems: NavItem[] = [
   { name: "Customers", icon: "customers", href: "/dashboard/customers" },
   { name: "Revenue Problems", icon: "alert", href: "/dashboard/problems" },
   { name: "AI Insights", icon: "insights", href: "/dashboard/investigation" },
-  { name: "Reports", icon: "reports", href: "/dashboard" },
+  { name: "Recovery Plan", icon: "reports", href: "/dashboard/recovery-plan" },
   { name: "Settings", icon: "settings", href: "/dashboard" },
 ];
 
